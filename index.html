@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WebGL scenes</title>
+<meta name="description" content="Small interactive 3D scenes that run in the browser: a girl and her cat under an old oak, and a koi garden.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(340px,1fr) auto;background:#14213a;color:#fff;font:17px/1.45 DotGothic16,ui-monospace,monospace}
+.scene{position:relative;overflow:hidden;color:#fff;text-decoration:none;display:flex;align-items:flex-end}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.scene:hover img{transform:scale(1.04)}
+.scene div{position:relative;width:100%;padding:16px 22px 18px;background:#14213ae0}
+h1,h2{font-weight:400;line-height:1.1;margin:0 0 4px;font-size:clamp(26px,3.4vw,42px)}
+p{margin:0}
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;justify-content:space-between;padding:12px 22px;background:#d8343a}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px}
+:focus-visible{outline:3px solid #ffe27a;outline-offset:-3px}
+@media(max-width:700px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:minmax(300px,1fr)}footer{grid-column:auto}body{grid-template-rows:1fr 1fr auto}}
+@media(prefers-reduced-motion:reduce){.scene img{transition:none}}
+</style>
+</head>
+<body>
+<a class="scene" href="oak/"><img src="img/oak.jpg" alt="An anime girl reading under a huge oak, one hand on her sleeping grey and white cat"><div><h2>Under the old oak</h2><p>A girl, a sleeping cat and a red backpack</p></div></a>
+<a class="scene" href="koi/"><img src="img/koi.jpg" alt="A Japanese garden pond with koi, a red arched bridge, a waterfall and sakura trees"><div><h2>Koi garden</h2><p>Eighteen koi, a waterfall and falling sakura</p></div></a>
+<footer><p>Interactive 3D scenes, drawn entirely in code</p><nav><a href="ascii/">ASCII filter for your own images</a><a href="https://github.com/kevinbelleville/webgl-scenes">Source on GitHub</a></nav></footer>
+</body>
+</html>

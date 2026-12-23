@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Under the old oak</title>
+<meta name="claude:search" content="An interactive 3D WebGL scene in the style of a PlayStation 2 game: an anime girl with long chestnut hair relaxes under a huge oak tree with a book, a grey and white cat curled asleep beside her and a red backpack at rest. Drag to orbit, jump between camera shots, switch between day, sunset and night, tap her or the cat for a reaction, turn on ambient sound, or redraw the whole scene live as coloured ASCII text.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fb4dc;font:15px/1.3 DotGothic16,ui-monospace,monospace;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#a{pointer-events:none}[hidden]{display:none!important}
+canvas:active{cursor:grabbing}
+#hud{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;pointer-events:none}
+#hud div{display:flex;background:#14213acc;border:1px solid #ffffff55;border-radius:4px;pointer-events:auto}
+button{font:inherit;color:#fff;background:none;border:0;min-height:44px;padding:0 13px;cursor:pointer}
+button:hover{background:#ffffff22}
+button[aria-pressed=true]{background:#d8343a}
+button:focus-visible{outline:2px solid #ffe27a;outline-offset:-3px}
+#tip{position:fixed;top:14px;left:0;right:0;text-align:center;text-shadow:0 1px 3px #000a;transition:opacity 1.2s;pointer-events:none;padding:0 12px}
+@media(max-width:560px){button{padding:0 10px;font-size:14px}#hud{gap:6px}}
+#home{position:fixed;top:0;left:0;z-index:2;display:flex;align-items:center;min-height:44px;padding:0 14px;color:#fff;text-shadow:0 1px 3px #000a}#tip{padding:0 90px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="An anime girl resting under a huge oak tree beside a sleeping grey and white cat and a red backpack"></canvas>
+<canvas id="a" hidden aria-hidden="true"></canvas>
+<p id="tip">Drag to look around, scroll or pinch to zoom, tap her or the cat</p>
+<a id="home" href="../">Scenes</a>
+<nav id="hud">
+<div id="shots"><button data-s="her" aria-pressed="true">Together</button><button data-s="face">Her</button><button data-s="cat">Cat</button><button data-s="wide">The oak</button></div>
+<div id="times"><button data-t="day" aria-pressed="true">Day</button><button data-t="dusk">Sunset</button><button data-t="night">Night</button></div>
+<div><button id="snd" aria-pressed="false">Sound</button><button id="ps2" aria-pressed="true">480i</button><button id="ascii" aria-pressed="false">ASCII</button></div>
+<div id="aopt" hidden><button id="alook">Look</button><button id="aset">Text</button><button id="asize">Size</button></div>
+</nav>
+<script src="../lib/ascii-filter.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

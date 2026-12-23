@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koi garden</title>
+<meta name="claude:search" content="An interactive 3D WebGL Japanese garden seen from above at a three-quarter angle: a pond of 18 different named koi that swim naturally, a red arched bridge, a waterfall, rocks, stone lanterns, lily pads and falling sakura petals. Orbit, pan and zoom, follow each koi, tap the water to feed them, switch between day, sunset and night, turn on sound, or redraw it live as ASCII text.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#6d8f7c;font:15px/1.3 DotGothic16,ui-monospace,monospace;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#a{pointer-events:none}[hidden]{display:none!important}
+canvas:active{cursor:grabbing}
+#hud{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;pointer-events:none}
+#hud div{display:flex;flex-wrap:wrap;justify-content:center;background:#14213acc;border:1px solid #ffffff55;border-radius:4px;pointer-events:auto}
+button{font:inherit;color:#fff;background:none;border:0;min-height:44px;padding:0 13px;cursor:pointer}
+button:hover{background:#ffffff22}
+button[aria-pressed=true]{background:#d8343a}
+button:focus-visible{outline:2px solid #ffe27a;outline-offset:-3px}
+#tip{position:fixed;top:14px;left:0;right:0;text-align:center;text-shadow:0 1px 3px #000a;transition:opacity 1.2s;pointer-events:none;padding:0 12px}
+@media(max-width:560px){button{padding:0 8px;font-size:13px}#hud{gap:6px}}
+#home{position:fixed;top:0;left:0;z-index:2;display:flex;align-items:center;min-height:44px;padding:0 14px;color:#fff;text-shadow:0 1px 3px #000a}#tip{padding:0 90px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A Japanese garden pond with many koi, a red arched bridge, a waterfall and sakura trees"></canvas>
+<canvas id="a" hidden aria-hidden="true"></canvas>
+<p id="tip">Drag to look around, scroll or pinch to zoom, tap the water to feed the koi</p>
+<a id="home" href="../">Scenes</a>
+<nav id="hud">
+<div id="shots"><button data-s="garden" aria-pressed="true">Garden</button><button data-s="above" aria-pressed="false">Above</button><button data-s="fall" aria-pressed="false">Waterfall</button><button data-s="bridge" aria-pressed="false">Bridge</button><button data-s="koi" aria-pressed="false">Meet the koi</button></div>
+<div id="times"><button data-t="day" aria-pressed="true">Day</button><button data-t="dusk" aria-pressed="false">Sunset</button><button data-t="night" aria-pressed="false">Night</button></div>
+<div><button id="snd" aria-pressed="false">Sound</button><button id="ps2" aria-pressed="false">480i</button><button id="ascii" aria-pressed="false">ASCII</button></div>
+<div id="aopt" hidden><button id="alook">Look</button><button id="aset">Text</button><button id="asize">Size</button></div>
+</nav>
+<script src="../lib/ascii-filter.js"></script>
+<script src="../lib/engine.js"></script>
+<script src="koi.js"></script>
+<script src="pond.js"></script>
+</body>
+</html>

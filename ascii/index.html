@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ASCII filter</title>
+<meta name="claude:search" content="A tool that turns your own images and videos into live ASCII art. Drop, paste or choose a file, then pick the look (full colour, terminal, paper), the characters (keyboard ASCII, blocks, katakana), the character size, outlines and brightness. Colour picks the family of characters and brightness picks how dense each one is. Also known as an image to text converter or video to ASCII filter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0b0d10;color:#f1efe6;font:16px/1.4 DotGothic16,ui-monospace,monospace}
+[hidden]{display:none!important}
+#stage{position:relative;display:grid;place-items:center;overflow:hidden}
+#stage canvas,#stage #raw{position:absolute;inset:0;margin:auto}
+#msg{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;pointer-events:none}#msg span{background:#0b0d10e0;padding:5px 10px}
+.drag #stage{outline:3px dashed #ffce3a;outline-offset:-10px}
+form{background:#c9252d;padding:12px 16px 14px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;justify-content:center;max-height:52dvh;overflow:auto}
+fieldset{border:0;margin:0;padding:0}legend,label.r{padding:0;font-size:14px;margin-bottom:3px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0}
+.seg span,button,.file{display:flex;align-items:center;min-height:44px;padding:0 13px;background:#8e141b;color:#fff;border:0;font:inherit;cursor:pointer}
+.seg input:checked+span,button[aria-pressed=true]{background:#fff;color:#8e141b}
+.file{background:#ffce3a;color:#231300;position:relative}.file input{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}
+:focus-visible,.seg input:focus-visible+span,.file:focus-within{outline:3px solid #0b0d10;outline-offset:1px}
+input[type=range]{width:132px;height:44px;accent-color:#fff;display:block;margin:0}
+.row{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:600px){form{gap:8px 14px;padding:10px 12px}.seg span,button,.file{padding:0 10px}input[type=range]{width:98px}}
+</style></head><body>
+<main id="stage"><div id="raw" hidden></div><p id="msg"><span id="m">Sample picture. Drop in an image or video of your own.</span></p></main>
+<form id="f">
+<div class="row"><a class="file" style="background:#8e141b;color:#fff;text-decoration:none" href="../">Scenes</a><label class="file">Choose a file<input type="file" id="file" accept="image/*,video/*"></label><button type="button" id="cmp" aria-pressed="false">Original</button><button type="button" id="play" hidden>Pause</button></div>
+<fieldset><legend>Look</legend><div class="seg" id="look"></div></fieldset>
+<fieldset><legend>Characters</legend><div class="seg" id="charset"></div></fieldset>
+<div class="row"><label class="r">Size<input type="range" id="cell" min="5" max="32" value="9"></label><label class="r">Outlines<input type="range" id="edges" min="0" max="1" step=".05" value=".45"></label><label class="r">Brightness<input type="range" id="gain" min=".5" max="2.2" step=".02" value="1.12"></label></div>
+</form>
+<script src="../lib/ascii-filter.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),say=t=>{$('m').textContent=t;$('msg').hidden=!t};
+const opt={look:'tinted',charset:'ascii',cell:9,edges:.45,gain:1.12};
+try{const s=JSON.parse(localStorage.getItem('ascii-filter')||'{}');for(const k in opt)if(typeof s[k]===typeof opt[k])opt[k]=s[k]}catch{}
+if(!AsciiFilter.LOOKS[opt.look])opt.look='tinted';if(!AsciiFilter.CHARSETS[opt.charset])opt.charset='ascii';
+for(const[n,o]of[['look',[['tinted','Tinted'],['black','On black'],['terminal','Terminal'],['paper','Paper']]],['charset',[['ascii','ASCII'],['blocks','Blocks'],['katakana','カタカナ']]]])
+ $(n).innerHTML=o.map(([v,t])=>`<label><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${opt[n]===v?'checked':''}><span>${t}</span></label>`).join('');
+for(const k of['cell','edges','gain'])$(k).value=opt[k];
+let fx;try{fx=new AsciiFilter();stage.prepend(fx.canvas);fx.canvas.setAttribute('role','img');fx.canvas.setAttribute('aria-label','Your picture drawn with text characters')}catch{say('This needs WebGL 2, which this browser has turned off.')}
+let src=null,url='',dirty=true,job=0;
+const size=s=>[s.videoWidth||s.naturalWidth||s.width,s.videoHeight||s.naturalHeight||s.height];
+const layout=()=>{if(!src||!fx)return;const[w,h]=size(src),k=Math.min(stage.clientWidth/w,stage.clientHeight/h),W=w*k,H=h*k,d=Math.min(devicePixelRatio||1,2);
+ for(const e of[fx.canvas,src]){e.style.width=W+'px';e.style.height=H+'px'}fx.resize(W*d,H*d).set({...opt,cell:opt.cell*d});dirty=true};
+const use=(s,isVideo)=>{if(src&&src.pause){src.pause();src.removeAttribute('src');src.load()}src=s;$('raw').replaceChildren(s);s.style.cssText='position:absolute;inset:0;margin:auto';$('play').hidden=!isVideo;$('play').textContent='Pause';layout()};
+const load=file=>{const me=++job,u=URL.createObjectURL(file),done=()=>{if(url)URL.revokeObjectURL(url);url=u},bad=()=>{if(me===job)say(`This browser can't open ${file.name||'that file'}. Try a JPEG, PNG, MP4 or WebM.`);URL.revokeObjectURL(u)};
+ say('Opening…');
+ if(file.type.startsWith('video')){const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.onloadeddata=()=>{v.onloadeddata=null;if(me!==job)return;if(!v.videoWidth)return bad();v.onerror=null;done();use(v,true);say('');v.play().catch(()=>{$('play').textContent='Play'})};v.onerror=bad;v.src=u;v.load()}
+ else{const i=new Image();i.onload=()=>{if(me!==job)return;done();use(shrink(i),false);say('')};i.onerror=bad;i.src=u}};
+/* very large photos are scaled down first, so phones can hold them */
+const shrink=i=>{const k=2600/Math.max(i.naturalWidth,i.naturalHeight);if(k>=1&&!/svg/.test(i.src))return i;const c=document.createElement('canvas');c.width=i.naturalWidth*Math.min(k,1)||800;c.height=i.naturalHeight*Math.min(k,1)||600;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c};
+$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''};
+let depth=0;addEventListener('dragenter',e=>{e.preventDefault();depth++;document.body.classList.add('drag')});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;document.body.classList.remove('drag')}});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();depth=0;document.body.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)load(f)});
+addEventListener('paste',e=>{const f=e.clipboardData&&e.clipboardData.files[0];if(f)load(f)});
+$('f').onsubmit=e=>e.preventDefault();
+$('f').addEventListener('input',e=>{const t=e.target;if(t.type==='radio')opt[t.name]=t.value;else if(t.type==='range')opt[t.id]=+t.value;else return;try{localStorage.setItem('ascii-filter',JSON.stringify(opt))}catch{}layout()});
+$('cmp').onclick=()=>{const v=$('raw').hidden;$('raw').hidden=!v;if(fx)fx.canvas.hidden=v;$('cmp').setAttribute('aria-pressed',v)};
+$('play').onclick=()=>{if(src.paused){src.play();$('play').textContent='Pause'}else{src.pause();$('play').textContent='Play'}};
+new ResizeObserver(layout).observe(stage);
+const loop=()=>{if(fx&&src&&(dirty||src.videoWidth&&!src.paused)){fx.render(src);dirty=false}requestAnimationFrame(loop)};loop();
+const s=new Image();s.onload=()=>{if(!job)use(s,false)};s.src='sample.jpg';
+}
+</script></body></html>
